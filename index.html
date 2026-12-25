@@ -1,0 +1,32 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta http-equiv=Content-Security-Policy content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline'">
+<title>Echo • OTP blocker</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0e1019;color:#fafaff;font:16px system-ui;display:grid;place-items:center;min-height:100svh;padding:22px}main{display:grid;grid-template-columns:1fr 320px;gap:60px;align-items:center;width:min(100%,780px)}b{color:#99f8cd;letter-spacing:2px;font-size:13px}h1{font-size:clamp(32px,5vw,52px);letter-spacing:-2px;margin:14px 0}p{color:#b6b8cb;line-height:1.6}label,div,footer{display:flex;align-items:center;gap:10px;margin:18px 0}label{justify-content:space-between}div{border:1px solid #474961;border-radius:14px;padding:15px;background:#1c1f2e}input,button{font:inherit;accent-color:#91f9cd}input[type=tel]{background:none;border:none;color:white;width:100%;min-width:0;letter-spacing:2px}button{border:none;cursor:pointer;padding:15px;border-radius:14px;background:#32354b;color:white;font-weight:bold;flex:1}button:first-child{background:#99f8cd;color:#14241d}button:disabled{opacity:.45}aside{border:6px solid #32354b;border-radius:40px;height:534px;padding:24px 12px;background:radial-gradient(ellipse at 0 70%,#f582ad,transparent 55%),radial-gradient(ellipse at 100% 30%,#8866fd,transparent 65%),#262046;text-align:center;overflow:hidden}time{display:block;font-size:58px;font-weight:600;letter-spacing:-3px;margin:15px auto}article{background:#fffffff0;color:#202035;text-align:left;padding:12px;border-radius:17px;margin:9px 0;animation:pop .32s ease-out;font-size:14px}article strong{display:block;font-size:23px;letter-spacing:4px}small{font-size:12px;font-weight:600}article small{color:#5341a5}#status{color:#99f8cd}section{min-width:0}@keyframes pop{from{opacity:0;transform:translateY(-14px)}}@media(max-width:720px){main{display:flex;flex-direction:column;gap:16px}aside,section{width:min(100%,360px)}h1,p,label,div,footer{margin:10px 0}aside{padding-top:12px}time{font-size:36px;margin:4px}}@media(prefers-reduced-motion:reduce){article{animation:none}}
+select{font:inherit;color:white;background:#30324b;padding:6px;border:1px solid #61648a;border-radius:8px}#rule{color:#bec1de}#reason{display:block;color:#ffcd91;margin-top:8px}#status{display:block}
+</style>
+<main><section><b>◉ ECHO &nbsp; / &nbsp; OFFLINE</b><h1>OTP blocker</h1><p>Test how a filter handles simulated codes. This demo cannot read or block real SMS.</p>
+<label for=phone>Preview number</label><div>+91 <input type=tel id=phone inputmode=numeric autocomplete=off value="0000000000" placeholder="0000000000" required pattern="[0-9]{10}" title="Enter exactly 10 digits"></div>
+<label>Test interval <select id=pace><option value=1>1 second</option><option selected value=3>3 seconds</option><option value=5>5 seconds</option></select></label>
+<p id=rule>Always blocked · No codes or sounds</p><footer><button id=start>▶ Start</button><button id=stop disabled>■ Stop</button><button id=clear>Clear</button></footer><small id=status role=status>Ready to preview</small><small id=reason></small></section>
+<aside><small>SIMULATION &nbsp; • &nbsp; THIS SCREEN ONLY</small><time></time><small id=target>Virtual phone</small><section id=feed><p>All simulated alerts are blocked</p></section></aside></main>
+<script>
+const $=id=>document.getElementById(id),phone=$('phone'),feed=$('feed')
+let timer=null,n=0
+function clock(){document.querySelector('time').textContent=new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}
+clock();setInterval(clock,10000)
+function report(state){
+ $('status').textContent=state+' · '+n+' blocked · 0 shown'
+}
+function resetStats(){n=0}
+function alertDemo(){
+ n++
+ feed.textContent='All simulated alerts are blocked'
+ report('Running')
+}
+function controls(active){phone.disabled=$('pace').disabled=$('start').disabled=active;$('stop').disabled=!active}
+function halt(){clearInterval(timer);timer=null;controls(false);report('Stopped')}
+$('start').onclick=()=>{if(timer!==null||!phone.reportValidity())return;controls(true);resetStats();feed.replaceChildren();$('target').textContent='+91 •••••• '+phone.value.slice(-4);alertDemo();timer=setInterval(alertDemo,1000*$('pace').value)}
+$('stop').onclick=halt
+$('clear').onclick=()=>{halt();phone.value='';resetStats();feed.replaceChildren();$('target').textContent='Virtual phone';$('status').textContent='Ready to preview'}
+document.onvisibilitychange=()=>{if(document.hidden&&timer!==null)halt()}
+</script></html>
